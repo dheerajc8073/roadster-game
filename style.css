@@ -43,4 +43,17 @@ dt{color:var(--amber);font-weight:600}dd{margin:0;color:rgba(241,244,248,.8)}
 #rs{display:grid;grid-template-columns:1fr auto;gap:6px 24px;margin-bottom:22px;font-size:16px}
 #rs span{color:rgba(241,244,248,.7)}#rs b{text-align:right}
 #rs .tot{font-size:30px;color:var(--amber);grid-column:1/-1;margin-bottom:6px}
+.hud-actions{display:flex;gap:6px;margin-top:4px}
+.badge{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;background:rgba(255,179,71,.2);border:1px solid rgba(255,179,71,.55);color:var(--amber);font-size:13px;font-weight:700}
+.ang-ok{color:var(--green)!important}.ang-warn{color:var(--amber)!important}.ang-bad{color:var(--red)!important}
+.opts{display:flex;flex-wrap:wrap;gap:14px 24px;margin:16px 0}
+.opt-group{display:flex;flex-direction:column;gap:6px}
+.opt-lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:rgba(241,244,248,.6)}
+.chips,.swatches{display:flex;gap:8px;align-items:center}
+.chip{border:1px solid rgba(241,244,248,.28);background:rgba(241,244,248,.08);color:var(--pearl);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--blue);border-color:var(--blue);color:var(--night)}
+.swatch{width:28px;height:28px;border-radius:50%;border:2px solid rgba(241,244,248,.35);cursor:pointer;padding:0}
+.swatch.on{outline:3px solid var(--pearl);outline-offset:2px}
+.row-btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn.sec{background:rgba(241,244,248,.16);color:var(--pearl)}
 @media (prefers-reduced-motion:reduce){#msg{transition:none}}
