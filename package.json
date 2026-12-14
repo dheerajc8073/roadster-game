@@ -1,0 +1,11 @@
+{
+  "name": "roadster-game",
+  "private": true,
+  "description": "Flying Roadster: Night Ramp Experiment",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

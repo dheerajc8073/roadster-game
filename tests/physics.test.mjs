@@ -52,3 +52,30 @@ test('computeTotalScore applies landing and mode multipliers', () => {
   assert.equal(res.base, 1450);
   assert.equal(res.total, Math.round(1450 * 1.5 * 1.15));
 });
+
+test('clamp handles reversed bounds safely', () => {
+  assert.equal(physics.clamp(5, 10, 0), 5);
+  assert.equal(physics.clamp(-3, 10, 0), 0);
+  assert.equal(physics.clamp(15, 10, 0), 10);
+});
+
+test('computeRingPoints and computeTotalScore guard non-finite and negative inputs', () => {
+  assert.equal(physics.computeRingPoints(NaN), 100);
+  assert.equal(physics.computeRingPoints(0), 100);
+  assert.equal(physics.computeRingPoints(2.9), 200);
+
+  const empty = physics.computeTotalScore(null);
+  assert.equal(empty.total, 0);
+
+  const negative = physics.computeTotalScore({
+    ringPts: -50,
+    flipPts: NaN,
+    maxAlt: -10,
+    air: -2,
+    landingMult: 1,
+    modeMult: 1,
+  });
+  assert.equal(negative.altPts, 0);
+  assert.equal(negative.airPts, 0);
+  assert.equal(negative.total, 0);
+});

@@ -44,7 +44,9 @@
   };
 
   function clamp(v, a, b) {
-    return Math.min(b, Math.max(a, v));
+    const lo = Math.min(a, b);
+    const hi = Math.max(a, b);
+    return Math.min(hi, Math.max(lo, v));
   }
 
   function wrap(a) {
@@ -72,15 +74,23 @@
   }
 
   function computeRingPoints(combo) {
-    const safeCombo = Math.max(1, Math.floor(combo));
+    const n = Number(combo);
+    const safeCombo = Number.isFinite(n) ? Math.max(1, Math.floor(n)) : 1;
     return 100 * Math.min(safeCombo, 5);
   }
 
   function computeTotalScore(stats) {
-    const altPts = Math.round((stats.maxAlt || 0) * 10);
-    const airPts = Math.round((stats.air || 0) * 100);
-    const base = (stats.ringPts || 0) + (stats.flipPts || 0) + altPts + airPts;
-    const mult = (stats.landingMult || 1) * (stats.modeMult || 1);
+    const s = stats && typeof stats === 'object' ? stats : {};
+    const nonNeg = (val) => {
+      const n = Number(val);
+      return Number.isFinite(n) ? Math.max(0, n) : 0;
+    };
+    const altPts = Math.round(nonNeg(s.maxAlt) * 10);
+    const airPts = Math.round(nonNeg(s.air) * 100);
+    const base = nonNeg(s.ringPts) + nonNeg(s.flipPts) + altPts + airPts;
+    const landingMult = nonNeg(s.landingMult ?? 1) || 1;
+    const modeMult = nonNeg(s.modeMult ?? 1) || 1;
+    const mult = landingMult * modeMult;
     return {
       altPts,
       airPts,
