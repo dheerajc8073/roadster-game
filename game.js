@@ -178,14 +178,14 @@ $('to-menu').addEventListener('click',showMenu);
 $('start').addEventListener('click',startRun);$('retry').addEventListener('click',startRun);
 
 function syncSetupUI(){
- document.querySelectorAll('#modes .chip').forEach(b=>b.classList.toggle('on',b.dataset.mode===modeId));
- document.querySelectorAll('#paints .swatch').forEach(b=>b.classList.toggle('on',b.dataset.paint===paintId));
+ document.querySelectorAll('#modes .chip').forEach(b=>{const on=b.dataset.mode===modeId;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))});
+ document.querySelectorAll('#paints .swatch').forEach(b=>{const on=b.dataset.paint===paintId;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))});
  mP.color.setHex(PH.PAINTS[paintId].hex);
 }
 $('modes').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!PH.MODES[b.dataset.mode])return;modeId=b.dataset.mode;store.set('fr_mode',modeId);syncSetupUI()});
 $('paints').addEventListener('click',e=>{const b=e.target.closest('.swatch');if(!b||!PH.PAINTS[b.dataset.paint])return;paintId=b.dataset.paint;store.set('fr_paint',paintId);syncSetupUI()});
 syncSetupUI();
 
-$('best').textContent='Best '+best;P.x=-100;P.y=RH;P.th=0;P.v=0;
+$('best').textContent='Best '+best;Object.assign(P,{x:-100,y:RH,th:0,v:0,ringPts:0,flipPts:0,maxAlt:0,air:0});
 requestAnimationFrame(loop);
 })();
