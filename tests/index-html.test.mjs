@@ -18,4 +18,8 @@ test('index.html references existing local assets and sets accessible radio role
   const paintRadios = html.match(/role="radio"\s+aria-checked="(?:true|false)"\s+data-paint=/g) || [];
   assert.equal(modeRadios.length, 3);
   assert.equal(paintRadios.length, 4);
+
+  assert.match(html, /id="pausebtn"[^>]*aria-pressed="false"/);
+  assert.match(html, /id="mute"[^>]*aria-pressed="false"/);
+  assert.match(html, /id="msg"\s+role="status"\s+aria-live="polite"/);
 });
