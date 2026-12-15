@@ -83,9 +83,9 @@ const S={mode:'menu',t:0,lit:0,hold:1,rt:0,tm:0,mult:1,land:0,a:0,s:0,spin:0,top
 const keys={l:0,r:0,t:0};let shake=0,camB=0,msgT,falseStartTimer,paused=false;
 function msg(t,ms){const m=$('msg');m.textContent=t;m.classList.remove('on');void m.offsetWidth;m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),ms||1200)}
 function lights(n,green){document.querySelectorAll('.l').forEach((l,i)=>l.className='l'+(green?' g':i<n?' r':''))}
-function setPaused(next){if(S.mode==='menu'||S.mode==='result'||S.mode==='false')return;paused=next;$('pause').hidden=!paused;if(paused){keys.l=keys.r=keys.t=0}mixer()}
-function showMenu(){paused=false;clearTimeout(falseStartTimer);S.mode='menu';$('pause').hidden=$('result').hidden=$('hud').hidden=true;$('menu').hidden=false;mixer()}
-function startRun(){clearTimeout(falseStartTimer);paused=false;$('pause').hidden=true;
+function setPaused(next){if(S.mode==='menu'||S.mode==='result'||S.mode==='false')return;paused=next;$('pause').hidden=!paused;$('pausebtn').setAttribute('aria-pressed',String(paused));if(paused){keys.l=keys.r=keys.t=0}mixer()}
+function showMenu(){paused=false;$('pausebtn').setAttribute('aria-pressed','false');clearTimeout(falseStartTimer);S.mode='menu';$('pause').hidden=$('result').hidden=$('hud').hidden=true;$('menu').hidden=false;mixer()}
+function startRun(){clearTimeout(falseStartTimer);paused=false;$('pause').hidden=true;$('pausebtn').setAttribute('aria-pressed','false');
  Object.assign(P,{x:-100,y:RH,th:0,v:0,vx:0,vy:0,w:0,fuel:100,fl:0,rings:0,combo:0,ringPts:0,flipPts:0,maxAlt:0,air:0});
  Object.assign(S,{mode:'count',t:0,lit:0,hold:.5+Math.random(),rt:0,tm:0,spin:0,land:0,top:0,mult:1});placeRings(curMode().baseSpeed+3);
  $('modeb').textContent=curMode().label;$('menu').hidden=$('result').hidden=true;$('hud').hidden=false;lights(0);loops();msg('Get ready',900)}
@@ -169,8 +169,8 @@ addEventListener('blur',()=>{keys.l=keys.r=keys.t=0});
 function bind(id,k){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=1;if(k==='t')action()});
  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[k]=0));b.addEventListener('contextmenu',e=>e.preventDefault())}
 bind('bl','l');bind('br','r');bind('bt','t');
-function toggleMute(){muted=!muted;store.set('fr_mute',muted?'1':'0');$('mute').textContent=muted?'Sound off':'Sound on'}
-$('mute').textContent=muted?'Sound off':'Sound on';$('mute').addEventListener('click',toggleMute);
+function toggleMute(){muted=!muted;store.set('fr_mute',muted?'1':'0');$('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',String(muted))}
+$('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',String(muted));$('mute').addEventListener('click',toggleMute);
 $('pausebtn').addEventListener('click',()=>setPaused(!paused));
 $('resume').addEventListener('click',()=>setPaused(false));
 $('restart-pause').addEventListener('click',startRun);
