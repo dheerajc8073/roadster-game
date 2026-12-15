@@ -19,7 +19,7 @@
     <div id="fuel"><i id="fuelb"></i></div>
     <div id="combo" class="badge" hidden>Combo x1</div>
   </div>
-  <div id="lights"><span class="l"></span><span class="l"></span><span class="l"></span><span class="l"></span></div>
+  <div id="lights" aria-hidden="true"><span class="l"></span><span class="l"></span><span class="l"></span><span class="l"></span></div>
   <div id="tr">
     <span>Mode <b id="modeb">Classic</b></span>
     <span>Speed <b id="spd">0</b> km/h</span>
@@ -27,11 +27,11 @@
     <span>Flips <b id="flp">0</b></span>
     <span>Angle <b id="ang" class="ang-ok">0°</b></span>
     <div class="hud-actions">
-      <button id="pausebtn" class="btn small" type="button">Pause</button>
-      <button id="mute" class="btn small" type="button">Sound on</button>
+      <button id="pausebtn" class="btn small" type="button" aria-pressed="false">Pause</button>
+      <button id="mute" class="btn small" type="button" aria-pressed="false">Sound on</button>
     </div>
   </div>
-  <div id="msg"></div>
+  <div id="msg" role="status" aria-live="polite"></div>
   <div id="touch">
     <div><button id="bl" class="tb" type="button" aria-label="Rotate left">&#8630;</button><button id="br" class="tb" type="button" aria-label="Rotate right">&#8631;</button></div>
     <button id="bt" class="tb big" type="button" aria-label="Launch and thrust">Go</button>
