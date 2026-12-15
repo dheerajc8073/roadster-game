@@ -79,3 +79,23 @@ test('computeRingPoints and computeTotalScore guard non-finite and negative inpu
   assert.equal(negative.airPts, 0);
   assert.equal(negative.total, 0);
 });
+
+test('wrap, clamp, and classifyLanding guard non-finite inputs', () => {
+  assert.equal(physics.wrap(Number.NaN), 0);
+  assert.equal(physics.wrap(Number.POSITIVE_INFINITY), 0);
+  assert.equal(physics.clamp(Number.NaN, 2, 10), 2);
+
+  const invalid = physics.classifyLanding(Number.NaN, Number.NaN);
+  assert.equal(invalid.tier, 3);
+  assert.ok(Number.isFinite(invalid.angleDeg));
+});
+
+test('computeLaunchParams scales speed by reaction time and game mode', () => {
+  const fast = physics.computeLaunchParams(0.1, 'nitro');
+  const slow = physics.computeLaunchParams(0.8, 'nitro');
+  assert.equal(fast.quality, 1);
+  assert.equal(slow.quality, 0);
+  assert.ok(fast.initialSpeed > slow.initialSpeed);
+  assert.equal(fast.acceleration, (fast.initialSpeed * fast.initialSpeed) / 200);
+});
+
