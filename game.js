@@ -90,7 +90,7 @@ function startRun(){clearTimeout(falseStartTimer);paused=false;$('pause').hidden
  Object.assign(S,{mode:'count',t:0,lit:0,hold:.5+Math.random(),rt:0,tm:0,spin:0,land:0,top:0,mult:1});placeRings(curMode().baseSpeed+3);
  $('modeb').textContent=curMode().label;$('menu').hidden=$('result').hidden=true;$('hud').hidden=false;lights(0);loops();msg('Get ready',900)}
 function falseStart(){S.mode='false';msg('False start',1200);beep(120,.4,'sawtooth',.15);clearTimeout(falseStartTimer);falseStartTimer=setTimeout(()=>{if(S.mode==='false')startRun()},1300)}
-function launch(r){const m=curMode(),q=clamp(1-(r-.15)/.45,0,1),v0=m.baseSpeed+m.speedBonus*q;S.a=v0*v0/200;S.mode='run';placeRings(v0);msg(r>=1?'Late launch':Math.round(r*1000)+' ms',1100)}
+function launch(r){const lp=PH.computeLaunchParams(r,modeId),v0=lp.initialSpeed;S.a=lp.acceleration;S.mode='run';placeRings(v0);msg(r>=1?'Late launch':Math.round(r*1000)+' ms',1100)}
 function action(){if(paused)return;if(S.mode==='count')falseStart();else if(S.mode==='go')launch(S.rt)}
 function ringCheck(px){for(const r of rings){if(r.done)continue;if(px<r.x&&P.x>=r.x){r.done=true;
  if(Math.abs(P.y-r.y)<RR){r.got=true;P.combo++;const p=PH.computeRingPoints(P.combo);P.ringPts+=p;P.rings++;msg('+'+p,700);beep(660+P.combo*70,.15);r.m.material.color.set(0xffb347)}else P.combo=0}}}

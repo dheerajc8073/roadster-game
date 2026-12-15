@@ -46,10 +46,12 @@
   function clamp(v, a, b) {
     const lo = Math.min(a, b);
     const hi = Math.max(a, b);
+    if (!Number.isFinite(v)) return lo;
     return Math.min(hi, Math.max(lo, v));
   }
 
   function wrap(a) {
+    if (!Number.isFinite(a)) return 0;
     a %= TAU;
     if (a > Math.PI) a -= TAU;
     if (a < -Math.PI) a += TAU;
@@ -57,8 +59,10 @@
   }
 
   function classifyLanding(angleRad, verticalSpeed) {
-    const deg = Math.abs(wrap(angleRad)) * (180 / Math.PI);
-    const vs = -verticalSpeed;
+    const safeAngle = Number.isFinite(angleRad) ? angleRad : Math.PI;
+    const safeVs = Number.isFinite(verticalSpeed) ? verticalSpeed : -999;
+    const deg = Math.abs(wrap(safeAngle)) * (180 / Math.PI);
+    const vs = -safeVs;
     let tier = 3;
     if (deg < 15 && vs < 22) tier = 0;
     else if (deg < 30 && vs < 30) tier = 1;
@@ -71,6 +75,15 @@
       angleDeg: deg,
       verticalSpeed: vs,
     };
+  }
+
+  function computeLaunchParams(reactionSec, modeId) {
+    const mode = MODES[modeId] || MODES.classic;
+    const r = Number.isFinite(reactionSec) ? reactionSec : 1;
+    const quality = clamp(1 - (r - 0.15) / 0.45, 0, 1);
+    const initialSpeed = mode.baseSpeed + mode.speedBonus * quality;
+    const acceleration = (initialSpeed * initialSpeed) / 200;
+    return { mode, quality, initialSpeed, acceleration };
   }
 
   function computeRingPoints(combo) {
@@ -106,6 +119,7 @@
     clamp,
     wrap,
     classifyLanding,
+    computeLaunchParams,
     computeRingPoints,
     computeTotalScore,
   };
