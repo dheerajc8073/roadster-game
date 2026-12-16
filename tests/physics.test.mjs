@@ -99,3 +99,23 @@ test('computeLaunchParams scales speed by reaction time and game mode', () => {
   assert.equal(fast.acceleration, (fast.initialSpeed * fast.initialSpeed) / 200);
 });
 
+test('computeHudTelemetry computes speed, angle tier, combo badge, and clamped fuel', () => {
+  const airHud = physics.computeHudTelemetry(
+    { ringPts: 200, flipPts: 500, maxAlt: 12.4, air: 2.1, vx: 30, vy: 40, y: 10.7, fl: 1, th: 0.4, combo: 7, fuel: 140 },
+    { mode: 'air' },
+    0.7,
+  );
+  assert.equal(airHud.score, 200 + 500 + 124 + 210);
+  assert.equal(airHud.speedKmh, Math.round(50 * 3.6));
+  assert.equal(airHud.altitudeM, 10);
+  assert.equal(airHud.angleClass, 'ang-warn');
+  assert.equal(airHud.comboVisible, true);
+  assert.equal(airHud.comboText, 'Combo x5');
+  assert.equal(airHud.fuelPct, 100);
+
+  const safeFallback = physics.computeHudTelemetry({ fuel: -10, combo: 1, th: NaN }, { mode: 'menu' }, 0.7);
+  assert.equal(safeFallback.score, 0);
+  assert.equal(safeFallback.fuelPct, 0);
+  assert.equal(safeFallback.comboVisible, false);
+});
+

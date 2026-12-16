@@ -112,6 +112,50 @@
     };
   }
 
+  function computeHudTelemetry(player, runState, rideHeight) {
+    const p = player && typeof player === 'object' ? player : {};
+    const s = runState && typeof runState === 'object' ? runState : {};
+    const rh = Number.isFinite(rideHeight) ? rideHeight : 0.7;
+    const score = computeTotalScore({
+      ringPts: p.ringPts,
+      flipPts: p.flipPts,
+      maxAlt: p.maxAlt,
+      air: p.air,
+      landingMult: 1,
+      modeMult: 1,
+    }).total;
+
+    let rawSpeed = Number(p.v);
+    if (s.mode === 'air' || s.mode === 'crash') {
+      const vx = Number.isFinite(p.vx) ? p.vx : 0;
+      const vy = Number.isFinite(p.vy) ? p.vy : 0;
+      rawSpeed = Math.hypot(vx, vy);
+    } else if (s.mode === 'slide') {
+      rawSpeed = Number(p.vx);
+    }
+    const speedKmh = Math.round((Number.isFinite(rawSpeed) ? Math.abs(rawSpeed) : 0) * 3.6);
+    const altitudeM = Math.round(Math.max(0, (Number.isFinite(p.y) ? p.y : rh) - rh));
+    const flips = Number.isFinite(p.fl) ? Math.max(0, Math.floor(p.fl)) : 0;
+    const angleDeg = Math.round(Math.abs(wrap(Number.isFinite(p.th) ? p.th : 0)) * (180 / Math.PI));
+    const angleClass = angleDeg < 15 ? 'ang-ok' : angleDeg < 30 ? 'ang-warn' : 'ang-bad';
+    const combo = Number.isFinite(p.combo) ? Math.floor(p.combo) : 0;
+    const comboVisible = combo >= 2;
+    const comboText = comboVisible ? 'Combo x' + Math.min(combo, 5) : '';
+    const fuelPct = p.fuel == null ? 100 : clamp(Number(p.fuel), 0, 100);
+
+    return {
+      score,
+      speedKmh,
+      altitudeM,
+      flips,
+      angleDeg,
+      angleClass,
+      comboVisible,
+      comboText,
+      fuelPct,
+    };
+  }
+
   const api = {
     TAU,
     MODES,
@@ -122,6 +166,7 @@
     computeLaunchParams,
     computeRingPoints,
     computeTotalScore,
+    computeHudTelemetry,
   };
 
   if (typeof module === 'object' && module.exports) {

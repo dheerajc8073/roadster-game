@@ -140,13 +140,13 @@ function frame(dt){
  cam.position.lerp(new THREE.Vector3(tx,ty,tz),1-Math.exp(-dt*5));
  if(shake>0&&!paused){cam.position.x+=rnd()*shake;cam.position.y+=rnd()*shake;shake=Math.max(0,shake-dt*1.5)}
  cam.lookAt(lx,ly,0);const f=baseFov+Math.min(10,(P.v||0)*.15);if(Math.abs(cam.fov-f)>.05){cam.fov=f;cam.updateProjectionMatrix()}
- hud.score.textContent=P.ringPts+P.flipPts+Math.round((P.maxAlt||0)*10)+Math.round((P.air||0)*100)||0;
- hud.spd.textContent=Math.round(S.mode==='air'||S.mode==='crash'?Math.hypot(P.vx,P.vy)*3.6:(S.mode==='slide'?P.vx:P.v||0)*3.6);
- hud.alt.textContent=Math.round(Math.max(0,(P.y||RH)-RH));hud.flp.textContent=P.fl||0;
- const deg=Math.round(Math.abs(wrap(P.th||0))*180/Math.PI);
- hud.ang.textContent=deg+'°';hud.ang.className=deg<15?'ang-ok':deg<30?'ang-warn':'ang-bad';
- hud.combo.hidden=(P.combo||0)<2;if(!hud.combo.hidden)hud.combo.textContent='Combo x'+Math.min(P.combo,5);
- hud.fuel.style.width=(P.fuel==null?100:P.fuel)+'%';$('best').textContent='Best '+best;mixer()}
+ const t=PH.computeHudTelemetry(P,S,RH);
+ hud.score.textContent=t.score;
+ hud.spd.textContent=t.speedKmh;
+ hud.alt.textContent=t.altitudeM;hud.flp.textContent=t.flips;
+ hud.ang.textContent=t.angleDeg+'°';hud.ang.className=t.angleClass;
+ hud.combo.hidden=!t.comboVisible;if(t.comboVisible)hud.combo.textContent=t.comboText;
+ hud.fuel.style.width=t.fuelPct+'%';$('best').textContent='Best '+best;mixer()}
 
 let acc=0,last=performance.now(),fc=0,ft=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
