@@ -119,3 +119,17 @@ test('computeHudTelemetry computes speed, angle tier, combo badge, and clamped f
   assert.equal(safeFallback.comboVisible, false);
 });
 
+test('computeRunSummary calculates new best, tier title, and speed without negative NaNs', () => {
+  const summary = physics.computeRunSummary(
+    { ringPts: 300, flipPts: 500, maxAlt: 15, air: 3.24 },
+    { mult: 1.5, land: 0, top: 40 },
+    1000,
+    'moon',
+  );
+  assert.equal(summary.title, 'Perfect landing');
+  assert.equal(summary.newBest, true);
+  assert.equal(summary.nextBest, summary.score.total);
+  assert.equal(summary.topSpeedKmh, 144);
+  assert.equal(summary.airSec, '3.2');
+});
+
