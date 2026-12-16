@@ -97,11 +97,11 @@ function ringCheck(px){for(const r of rings){if(r.done)continue;if(px<r.x&&P.x>=
 function land(){const res=PH.classifyLanding(P.th,P.vy),k=res.tier;S.land=k;S.mult=res.mult;S.tm=0;
  if(k<3){P.th=wrap(P.th);P.y=RH;P.vy=0;S.mode='slide';burst(14);msg(res.label,1600);beep(k?170:320,.2,'triangle',.18)}
  else{S.mode='crash';P.vy=res.verticalSpeed*.35;P.w=(Math.random()<.5?-1:1)*6;burst(70);shake=1;msg('Crash',1600);crashSound()}}
-function finish(){S.mode='result';const sc=PH.computeTotalScore({ringPts:P.ringPts,flipPts:P.flipPts,maxAlt:P.maxAlt,air:P.air,landingMult:S.mult,modeMult:curMode().scoreMult});
- const nb=sc.total>best;if(nb){best=sc.total;store.set('fr_best',best)}
+function finish(){S.mode='result';const summary=PH.computeRunSummary(P,S,best,modeId),sc=summary.score;
+ if(summary.newBest){best=summary.nextBest;store.set('fr_best',best)}
  const row=(a,b)=>`<span>${a}</span><b>${b}</b>`;
- $('rt').textContent=['Perfect landing','Good landing','Rough landing','Crashed'][S.land];
- $('rs').innerHTML=`<div class="tot">${sc.total}${nb?' &nbsp;New best':''}</div>`+row('Mode',curMode().label+' (x'+curMode().scoreMult+')')+row('Rings',P.rings+' / '+NR+' ('+P.ringPts+')')+row('Flips',P.fl+' ('+P.flipPts+')')+row('Peak altitude',Math.round(P.maxAlt)+' m ('+sc.altPts+')')+row('Airtime',P.air.toFixed(1)+' s ('+sc.airPts+')')+row('Top speed',Math.round(S.top*3.6)+' km/h')+row('Landing bonus','x'+S.mult)+row('Personal best',best);
+ $('rt').textContent=summary.title;
+ $('rs').innerHTML=`<div class="tot">${sc.total}${summary.newBest?' &nbsp;New best':''}</div>`+row('Mode',summary.mode.label+' (x'+summary.mode.scoreMult+')')+row('Rings',P.rings+' / '+NR+' ('+P.ringPts+')')+row('Flips',P.fl+' ('+P.flipPts+')')+row('Peak altitude',summary.peakAltM+' m ('+sc.altPts+')')+row('Airtime',summary.airSec+' s ('+sc.airPts+')')+row('Top speed',summary.topSpeedKmh+' km/h')+row('Landing bonus','x'+summary.landingMult)+row('Personal best',best);
  $('result').hidden=false}
 
 function step(dt){if(paused)return;const m=S.mode,modeCfg=curMode(),g=modeCfg.gravity;

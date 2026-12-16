@@ -156,6 +156,36 @@
     };
   }
 
+  function computeRunSummary(player, runState, bestScore, modeId) {
+    const p = player && typeof player === 'object' ? player : {};
+    const s = runState && typeof runState === 'object' ? runState : {};
+    const mode = MODES[modeId] || MODES.classic;
+    const prevBest = Number.isFinite(Number(bestScore)) ? Math.max(0, Number(bestScore)) : 0;
+    const landMult = Number.isFinite(Number(s.mult)) && Number(s.mult) > 0 ? Number(s.mult) : 1;
+    const score = computeTotalScore({
+      ringPts: p.ringPts,
+      flipPts: p.flipPts,
+      maxAlt: p.maxAlt,
+      air: p.air,
+      landingMult: landMult,
+      modeMult: mode.scoreMult,
+    });
+    const newBest = score.total > prevBest;
+    const nextBest = newBest ? score.total : prevBest;
+    const tierIdx = Number.isInteger(s.land) && s.land >= 0 && s.land <= 3 ? s.land : 3;
+    return {
+      score,
+      newBest,
+      nextBest,
+      title: ['Perfect landing', 'Good landing', 'Rough landing', 'Crashed'][tierIdx],
+      mode,
+      landingMult: landMult,
+      topSpeedKmh: Math.round((Number.isFinite(Number(s.top)) ? Math.max(0, Number(s.top)) : 0) * 3.6),
+      peakAltM: Math.round(Number.isFinite(Number(p.maxAlt)) ? Math.max(0, Number(p.maxAlt)) : 0),
+      airSec: (Number.isFinite(Number(p.air)) ? Math.max(0, Number(p.air)) : 0).toFixed(1),
+    };
+  }
+
   const api = {
     TAU,
     MODES,
@@ -167,6 +197,7 @@
     computeRingPoints,
     computeTotalScore,
     computeHudTelemetry,
+    computeRunSummary,
   };
 
   if (typeof module === 'object' && module.exports) {
