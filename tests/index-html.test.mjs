@@ -23,3 +23,10 @@ test('index.html references existing local assets and sets accessible radio role
   assert.match(html, /id="mute"[^>]*aria-pressed="false"/);
   assert.match(html, /id="msg"\s+role="status"\s+aria-live="polite"/);
 });
+
+test('game.js uses Object.hasOwn for persisted mode/paint and guards finite best score', () => {
+  const gameJs = fs.readFileSync(path.join(rootDir, 'game.js'), 'utf8');
+  assert.match(gameJs, /Number\.isFinite\(rawBest\)/);
+  assert.match(gameJs, /Object\.hasOwn\(PH\.MODES,/);
+  assert.match(gameJs, /Object\.hasOwn\(PH\.PAINTS,/);
+});
