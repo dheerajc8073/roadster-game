@@ -133,3 +133,24 @@ test('computeRunSummary calculates new best, tier title, and speed without negat
   assert.equal(summary.airSec, '3.2');
 });
 
+test('physics helpers reject booleans, blank strings, and Object.prototype mode keys', () => {
+  const launchProto = physics.computeLaunchParams(true, 'constructor');
+  assert.equal(launchProto.mode.id, 'classic');
+  assert.equal(launchProto.quality, physics.computeLaunchParams(1, 'classic').quality);
+
+  const scoreBool = physics.computeTotalScore({
+    ringPts: true,
+    flipPts: '',
+    maxAlt: false,
+    air: null,
+  });
+  assert.equal(scoreBool.total, 0);
+
+  const hud = physics.computeHudTelemetry({ fuel: '', combo: true }, { mode: 'menu' }, 0.7);
+  assert.equal(hud.fuelPct, 100);
+  assert.equal(hud.comboVisible, false);
+
+  const summary = physics.computeRunSummary({ maxAlt: 10 }, { mult: 1, land: 0 }, true, 'toString');
+  assert.equal(summary.mode.id, 'classic');
+});
+

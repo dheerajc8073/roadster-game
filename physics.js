@@ -43,11 +43,22 @@
     crimson: { id: 'crimson', label: 'Crimson', hex: 0xff3b4e, css: '#ff3b4e' },
   };
 
+  function finiteNum(val, fallback) {
+    if (typeof val === 'boolean' || val === null || val === undefined) return fallback;
+    if (typeof val === 'string' && val.trim() === '') return fallback;
+    const n = Number(val);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function getMode(modeId) {
+    return typeof modeId === 'string' && Object.hasOwn(MODES, modeId) ? MODES[modeId] : MODES.classic;
+  }
+
   function clamp(v, a, b) {
     const lo = Math.min(a, b);
     const hi = Math.max(a, b);
-    if (!Number.isFinite(v)) return lo;
-    return Math.min(hi, Math.max(lo, v));
+    const n = finiteNum(v, lo);
+    return Math.min(hi, Math.max(lo, n));
   }
 
   function wrap(a) {
@@ -78,8 +89,8 @@
   }
 
   function computeLaunchParams(reactionSec, modeId) {
-    const mode = MODES[modeId] || MODES.classic;
-    const r = Number.isFinite(reactionSec) ? reactionSec : 1;
+    const mode = getMode(modeId);
+    const r = finiteNum(reactionSec, 1);
     const quality = clamp(1 - (r - 0.15) / 0.45, 0, 1);
     const initialSpeed = mode.baseSpeed + mode.speedBonus * quality;
     const acceleration = (initialSpeed * initialSpeed) / 200;
@@ -87,17 +98,14 @@
   }
 
   function computeRingPoints(combo) {
-    const n = Number(combo);
-    const safeCombo = Number.isFinite(n) ? Math.max(1, Math.floor(n)) : 1;
+    const n = finiteNum(combo, 1);
+    const safeCombo = Math.max(1, Math.floor(n));
     return 100 * Math.min(safeCombo, 5);
   }
 
   function computeTotalScore(stats) {
     const s = stats && typeof stats === 'object' ? stats : {};
-    const nonNeg = (val) => {
-      const n = Number(val);
-      return Number.isFinite(n) ? Math.max(0, n) : 0;
-    };
+    const nonNeg = (val) => Math.max(0, finiteNum(val, 0));
     const altPts = Math.round(nonNeg(s.maxAlt) * 10);
     const airPts = Math.round(nonNeg(s.air) * 100);
     const base = nonNeg(s.ringPts) + nonNeg(s.flipPts) + altPts + airPts;
@@ -138,10 +146,11 @@
     const flips = Number.isFinite(p.fl) ? Math.max(0, Math.floor(p.fl)) : 0;
     const angleDeg = Math.round(Math.abs(wrap(Number.isFinite(p.th) ? p.th : 0)) * (180 / Math.PI));
     const angleClass = angleDeg < 15 ? 'ang-ok' : angleDeg < 30 ? 'ang-warn' : 'ang-bad';
-    const combo = Number.isFinite(p.combo) ? Math.floor(p.combo) : 0;
+    const combo = Math.floor(finiteNum(p.combo, 0));
     const comboVisible = combo >= 2;
     const comboText = comboVisible ? 'Combo x' + Math.min(combo, 5) : '';
-    const fuelPct = p.fuel == null ? 100 : clamp(Number(p.fuel), 0, 100);
+    const fuelRaw = finiteNum(p.fuel, 100);
+    const fuelPct = clamp(fuelRaw, 0, 100);
 
     return {
       score,
@@ -159,9 +168,10 @@
   function computeRunSummary(player, runState, bestScore, modeId) {
     const p = player && typeof player === 'object' ? player : {};
     const s = runState && typeof runState === 'object' ? runState : {};
-    const mode = MODES[modeId] || MODES.classic;
-    const prevBest = Number.isFinite(Number(bestScore)) ? Math.max(0, Number(bestScore)) : 0;
-    const landMult = Number.isFinite(Number(s.mult)) && Number(s.mult) > 0 ? Number(s.mult) : 1;
+    const mode = getMode(modeId);
+    const prevBest = Math.max(0, finiteNum(bestScore, 0));
+    const landRaw = finiteNum(s.mult, 1);
+    const landMult = landRaw > 0 ? landRaw : 1;
     const score = computeTotalScore({
       ringPts: p.ringPts,
       flipPts: p.flipPts,
