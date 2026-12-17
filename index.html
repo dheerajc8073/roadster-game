@@ -72,9 +72,9 @@
   <a class="foot" href="privacy.html">Privacy policy</a>
 </section>
 
-<section id="pause" class="ov" hidden>
+<section id="pause" class="ov" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
   <div class="card">
-    <h2>Paused</h2>
+    <h2 id="pause-title">Paused</h2>
     <p>Take a breather mid-experiment. Resume when ready or restart from the ramp.</p>
     <div class="row-btns">
       <button id="resume" class="btn" type="button">Resume</button>
@@ -83,7 +83,7 @@
   </div>
 </section>
 
-<section id="result" class="ov" hidden>
+<section id="result" class="ov" role="dialog" aria-modal="true" aria-labelledby="rt" hidden>
   <div class="card">
     <h2 id="rt">Run complete</h2>
     <div id="rs"></div>

@@ -22,6 +22,8 @@ test('index.html references existing local assets and sets accessible radio role
   assert.match(html, /id="pausebtn"[^>]*aria-pressed="false"/);
   assert.match(html, /id="mute"[^>]*aria-pressed="false"/);
   assert.match(html, /id="msg"\s+role="status"\s+aria-live="polite"/);
+  assert.match(html, /id="pause"[^>]*role="dialog"\s+aria-modal="true"\s+aria-labelledby="pause-title"/);
+  assert.match(html, /id="result"[^>]*role="dialog"\s+aria-modal="true"\s+aria-labelledby="rt"/);
 });
 
 test('game.js uses Object.hasOwn for persisted mode/paint and guards finite best score', () => {
