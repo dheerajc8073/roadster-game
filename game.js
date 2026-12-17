@@ -3,10 +3,13 @@ const PH=window.RoadsterPhysics;
 const $=i=>document.getElementById(i),TAU=PH.TAU,R=22,RA=70*Math.PI/180,RH=.7,NR=7,RR=3.6;
 const clamp=PH.clamp,wrap=PH.wrap;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let best=+store.get('fr_best',0)||0,muted=store.get('fr_mute','0')==='1';
-let modeId=PH.MODES[store.get('fr_mode','classic')]?store.get('fr_mode','classic'):'classic';
-let paintId=PH.PAINTS[store.get('fr_paint','pearl')]?store.get('fr_paint','pearl'):'pearl';
-const curMode=()=>PH.MODES[modeId]||PH.MODES.classic;
+const rawBest=Number(store.get('fr_best',0));
+let best=Number.isFinite(rawBest)&&rawBest>0?Math.floor(rawBest):0,muted=store.get('fr_mute','0')==='1';
+const savedMode=store.get('fr_mode','classic');
+const savedPaint=store.get('fr_paint','pearl');
+let modeId=Object.hasOwn(PH.MODES,savedMode)?savedMode:'classic';
+let paintId=Object.hasOwn(PH.PAINTS,savedPaint)?savedPaint:'pearl';
+const curMode=()=>Object.hasOwn(PH.MODES,modeId)?PH.MODES[modeId]:PH.MODES.classic;
 const fail=()=>{$('nogl').hidden=false;$('menu').hidden=true};
 if(typeof THREE==='undefined'){fail();return}
 const mobile=matchMedia('(pointer:coarse)').matches;
@@ -182,8 +185,8 @@ function syncSetupUI(){
  document.querySelectorAll('#paints .swatch').forEach(b=>{const on=b.dataset.paint===paintId;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))});
  mP.color.setHex(PH.PAINTS[paintId].hex);
 }
-$('modes').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!PH.MODES[b.dataset.mode])return;modeId=b.dataset.mode;store.set('fr_mode',modeId);syncSetupUI()});
-$('paints').addEventListener('click',e=>{const b=e.target.closest('.swatch');if(!b||!PH.PAINTS[b.dataset.paint])return;paintId=b.dataset.paint;store.set('fr_paint',paintId);syncSetupUI()});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!Object.hasOwn(PH.MODES,b.dataset.mode))return;modeId=b.dataset.mode;store.set('fr_mode',modeId);syncSetupUI()});
+$('paints').addEventListener('click',e=>{const b=e.target.closest('.swatch');if(!b||!Object.hasOwn(PH.PAINTS,b.dataset.paint))return;paintId=b.dataset.paint;store.set('fr_paint',paintId);syncSetupUI()});
 syncSetupUI();
 
 $('best').textContent='Best '+best;Object.assign(P,{x:-100,y:RH,th:0,v:0,ringPts:0,flipPts:0,maxAlt:0,air:0});
