@@ -26,9 +26,10 @@ test('index.html references existing local assets and sets accessible radio role
   assert.match(html, /id="result"[^>]*role="dialog"\s+aria-modal="true"\s+aria-labelledby="rt"/);
 });
 
-test('game.js uses Object.hasOwn for persisted mode/paint and guards finite best score', () => {
+test('game.js uses Object.hasOwn for persisted mode/paint and resets camera/input state in startRun', () => {
   const gameJs = fs.readFileSync(path.join(rootDir, 'game.js'), 'utf8');
   assert.match(gameJs, /Number\.isFinite\(rawBest\)/);
   assert.match(gameJs, /Object\.hasOwn\(PH\.MODES,/);
   assert.match(gameJs, /Object\.hasOwn\(PH\.PAINTS,/);
+  assert.match(gameJs, /function startRun\(\)\{clearTimeout\(falseStartTimer\);paused=false;shake=0;camB=0;keys\.l=keys\.r=keys\.t=0;/);
 });
