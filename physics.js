@@ -90,7 +90,7 @@
 
   function computeLaunchParams(reactionSec, modeId) {
     const mode = getMode(modeId);
-    const r = finiteNum(reactionSec, 1);
+    const r = Math.max(0, finiteNum(reactionSec, 1));
     const quality = clamp(1 - (r - 0.15) / 0.45, 0, 1);
     const initialSpeed = mode.baseSpeed + mode.speedBonus * quality;
     const acceleration = (initialSpeed * initialSpeed) / 200;

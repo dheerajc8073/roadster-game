@@ -88,7 +88,7 @@ function msg(t,ms){const m=$('msg');m.textContent=t;m.classList.remove('on');voi
 function lights(n,green){document.querySelectorAll('.l').forEach((l,i)=>l.className='l'+(green?' g':i<n?' r':''))}
 function setPaused(next){if(S.mode==='menu'||S.mode==='result'||S.mode==='false')return;paused=next;$('pause').hidden=!paused;$('pausebtn').setAttribute('aria-pressed',String(paused));if(paused){keys.l=keys.r=keys.t=0}mixer()}
 function showMenu(){paused=false;$('pausebtn').setAttribute('aria-pressed','false');clearTimeout(falseStartTimer);S.mode='menu';$('pause').hidden=$('result').hidden=$('hud').hidden=true;$('menu').hidden=false;mixer()}
-function startRun(){clearTimeout(falseStartTimer);paused=false;$('pause').hidden=true;$('pausebtn').setAttribute('aria-pressed','false');
+function startRun(){clearTimeout(falseStartTimer);paused=false;shake=0;camB=0;keys.l=keys.r=keys.t=0;$('pause').hidden=true;$('pausebtn').setAttribute('aria-pressed','false');
  Object.assign(P,{x:-100,y:RH,th:0,v:0,vx:0,vy:0,w:0,fuel:100,fl:0,rings:0,combo:0,ringPts:0,flipPts:0,maxAlt:0,air:0});
  Object.assign(S,{mode:'count',t:0,lit:0,hold:.5+Math.random(),rt:0,tm:0,spin:0,land:0,top:0,mult:1});placeRings(curMode().baseSpeed+3);
  $('modeb').textContent=curMode().label;$('menu').hidden=$('result').hidden=true;$('hud').hidden=false;lights(0);loops();msg('Get ready',900)}
