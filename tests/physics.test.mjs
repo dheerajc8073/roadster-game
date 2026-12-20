@@ -154,3 +154,18 @@ test('physics helpers reject booleans, blank strings, and Object.prototype mode 
   assert.equal(summary.mode.id, 'classic');
 });
 
+test('getMode, getPaint, and formatReactionLabel handle valid and invalid inputs safely', () => {
+  assert.equal(physics.getMode('nitro').id, 'nitro');
+  assert.equal(physics.getMode('constructor').id, 'classic');
+  assert.equal(physics.getMode(null).id, 'classic');
+
+  assert.equal(physics.getPaint('crimson').id, 'crimson');
+  assert.equal(physics.getPaint('toString').id, 'pearl');
+  assert.equal(physics.getPaint(undefined).id, 'pearl');
+
+  assert.equal(physics.formatReactionLabel(0.234), '234 ms');
+  assert.equal(physics.formatReactionLabel(-0.5), '0 ms');
+  assert.equal(physics.formatReactionLabel(1.0), 'Late launch');
+  assert.equal(physics.formatReactionLabel(Number.NaN), 'Late launch');
+});
+

@@ -54,6 +54,15 @@
     return typeof modeId === 'string' && Object.hasOwn(MODES, modeId) ? MODES[modeId] : MODES.classic;
   }
 
+  function getPaint(paintId) {
+    return typeof paintId === 'string' && Object.hasOwn(PAINTS, paintId) ? PAINTS[paintId] : PAINTS.pearl;
+  }
+
+  function formatReactionLabel(reactionSec) {
+    const r = Math.max(0, finiteNum(reactionSec, 1));
+    return r >= 1 ? 'Late launch' : Math.round(r * 1000) + ' ms';
+  }
+
   function clamp(v, a, b) {
     const lo = Math.min(a, b);
     const hi = Math.max(a, b);
@@ -200,6 +209,9 @@
     TAU,
     MODES,
     PAINTS,
+    getMode,
+    getPaint,
+    formatReactionLabel,
     clamp,
     wrap,
     classifyLanding,
