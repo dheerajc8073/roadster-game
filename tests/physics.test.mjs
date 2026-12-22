@@ -169,3 +169,24 @@ test('getMode, getPaint, and formatReactionLabel handle valid and invalid inputs
   assert.equal(physics.formatReactionLabel(Number.NaN), 'Late launch');
 });
 
+test('computeHudTelemetry and computeRunSummary ignore boolean speed, altitude, and airtime values', () => {
+  const hudRun = physics.computeHudTelemetry({ v: true, y: true, fl: true, th: true }, { mode: 'run' }, 0.7);
+  assert.equal(hudRun.speedKmh, 0);
+  assert.equal(hudRun.altitudeM, 0);
+  assert.equal(hudRun.flips, 0);
+  assert.equal(hudRun.angleDeg, 0);
+
+  const hudSlide = physics.computeHudTelemetry({ vx: true }, { mode: 'slide' }, 0.7);
+  assert.equal(hudSlide.speedKmh, 0);
+
+  const summary = physics.computeRunSummary(
+    { maxAlt: true, air: true },
+    { mult: 1, land: 0, top: true },
+    0,
+    'classic',
+  );
+  assert.equal(summary.topSpeedKmh, 0);
+  assert.equal(summary.peakAltM, 0);
+  assert.equal(summary.airSec, '0.0');
+});
+

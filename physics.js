@@ -142,18 +142,18 @@
       modeMult: 1,
     }).total;
 
-    let rawSpeed = Number(p.v);
+    let rawSpeed = finiteNum(p.v, 0);
     if (s.mode === 'air' || s.mode === 'crash') {
-      const vx = Number.isFinite(p.vx) ? p.vx : 0;
-      const vy = Number.isFinite(p.vy) ? p.vy : 0;
+      const vx = finiteNum(p.vx, 0);
+      const vy = finiteNum(p.vy, 0);
       rawSpeed = Math.hypot(vx, vy);
     } else if (s.mode === 'slide') {
-      rawSpeed = Number(p.vx);
+      rawSpeed = finiteNum(p.vx, 0);
     }
     const speedKmh = Math.round((Number.isFinite(rawSpeed) ? Math.abs(rawSpeed) : 0) * 3.6);
-    const altitudeM = Math.round(Math.max(0, (Number.isFinite(p.y) ? p.y : rh) - rh));
-    const flips = Number.isFinite(p.fl) ? Math.max(0, Math.floor(p.fl)) : 0;
-    const angleDeg = Math.round(Math.abs(wrap(Number.isFinite(p.th) ? p.th : 0)) * (180 / Math.PI));
+    const altitudeM = Math.round(Math.max(0, finiteNum(p.y, rh) - rh));
+    const flips = Math.max(0, Math.floor(finiteNum(p.fl, 0)));
+    const angleDeg = Math.round(Math.abs(wrap(finiteNum(p.th, 0))) * (180 / Math.PI));
     const angleClass = angleDeg < 15 ? 'ang-ok' : angleDeg < 30 ? 'ang-warn' : 'ang-bad';
     const combo = Math.floor(finiteNum(p.combo, 0));
     const comboVisible = combo >= 2;
@@ -199,9 +199,9 @@
       title: ['Perfect landing', 'Good landing', 'Rough landing', 'Crashed'][tierIdx],
       mode,
       landingMult: landMult,
-      topSpeedKmh: Math.round((Number.isFinite(Number(s.top)) ? Math.max(0, Number(s.top)) : 0) * 3.6),
-      peakAltM: Math.round(Number.isFinite(Number(p.maxAlt)) ? Math.max(0, Number(p.maxAlt)) : 0),
-      airSec: (Number.isFinite(Number(p.air)) ? Math.max(0, Number(p.air)) : 0).toFixed(1),
+      topSpeedKmh: Math.round(Math.max(0, finiteNum(s.top, 0)) * 3.6),
+      peakAltM: Math.round(Math.max(0, finiteNum(p.maxAlt, 0))),
+      airSec: Math.max(0, finiteNum(p.air, 0)).toFixed(1),
     };
   }
 
