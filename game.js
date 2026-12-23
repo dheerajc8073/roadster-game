@@ -104,7 +104,7 @@ function finish(){S.mode='result';const summary=PH.computeRunSummary(P,S,best,mo
  if(summary.newBest){best=summary.nextBest;store.set('fr_best',best)}
  const row=(a,b)=>`<span>${a}</span><b>${b}</b>`;
  $('rt').textContent=summary.title;
- $('rs').innerHTML=`<div class="tot">${sc.total}${summary.newBest?' &nbsp;New best':''}</div>`+row('Mode',summary.mode.label+' (x'+summary.mode.scoreMult+')')+row('Rings',P.rings+' / '+NR+' ('+P.ringPts+')')+row('Flips',P.fl+' ('+P.flipPts+')')+row('Peak altitude',summary.peakAltM+' m ('+sc.altPts+')')+row('Airtime',summary.airSec+' s ('+sc.airPts+')')+row('Top speed',summary.topSpeedKmh+' km/h')+row('Landing bonus','x'+summary.landingMult)+row('Personal best',best);
+ $('rs').innerHTML=`<div class="tot">${sc.total}${summary.newBest?' &nbsp;New best':''}</div>`+row('Mode',summary.mode.label+' (x'+summary.mode.scoreMult+')')+row('Rings',summary.rings+' / '+NR+' ('+P.ringPts+')')+row('Flips',summary.flips+' ('+P.flipPts+')')+row('Peak altitude',summary.peakAltM+' m ('+sc.altPts+')')+row('Airtime',summary.airSec+' s ('+sc.airPts+')')+row('Top speed',summary.topSpeedKmh+' km/h')+row('Landing bonus','x'+summary.landingMult)+row('Personal best',best);
  $('result').hidden=false}
 
 function step(dt){if(paused)return;const m=S.mode,modeCfg=curMode(),g=modeCfg.gravity;

@@ -190,3 +190,18 @@ test('computeHudTelemetry and computeRunSummary ignore boolean speed, altitude, 
   assert.equal(summary.airSec, '0.0');
 });
 
+test('computeRunSummary sanitizes rings/flips and helpers ignore array inputs', () => {
+  const summary = physics.computeRunSummary(
+    { rings: -3, fl: 2.9, maxAlt: 5, air: 1 },
+    { mult: 1.2, land: 1, top: 20 },
+    0,
+    'classic',
+  );
+  assert.equal(summary.rings, 0);
+  assert.equal(summary.flips, 2);
+
+  assert.equal(physics.computeTotalScore(['bad']).total, 0);
+  assert.equal(physics.computeHudTelemetry(['bad'], ['bad'], 0.7).score, 0);
+  assert.equal(physics.computeRunSummary(['bad'], ['bad'], 0, 'classic').rings, 0);
+});
+
