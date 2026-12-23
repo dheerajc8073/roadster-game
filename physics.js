@@ -82,7 +82,7 @@
     const safeAngle = Number.isFinite(angleRad) ? angleRad : Math.PI;
     const safeVs = Number.isFinite(verticalSpeed) ? verticalSpeed : -999;
     const deg = Math.abs(wrap(safeAngle)) * (180 / Math.PI);
-    const vs = -safeVs;
+    const vs = safeVs === 0 ? 0 : -safeVs;
     let tier = 3;
     if (deg < 15 && vs < 22) tier = 0;
     else if (deg < 30 && vs < 30) tier = 1;
@@ -119,17 +119,21 @@
   function computeTotalScore(stats) {
     const s = isPlainRecord(stats) ? stats : {};
     const nonNeg = (val) => Math.max(0, finiteNum(val, 0));
-    const altPts = Math.round(nonNeg(s.maxAlt) * 10);
-    const airPts = Math.round(nonNeg(s.air) * 100);
-    const base = nonNeg(s.ringPts) + nonNeg(s.flipPts) + altPts + airPts;
+    const altRaw = nonNeg(s.maxAlt) * 10;
+    const airRaw = nonNeg(s.air) * 100;
+    const altPts = Number.isFinite(altRaw) ? Math.round(altRaw) : 0;
+    const airPts = Number.isFinite(airRaw) ? Math.round(airRaw) : 0;
+    const baseRaw = nonNeg(s.ringPts) + nonNeg(s.flipPts) + altPts + airPts;
+    const base = Number.isFinite(baseRaw) ? baseRaw : 0;
     const landingMult = nonNeg(s.landingMult ?? 1) || 1;
     const modeMult = nonNeg(s.modeMult ?? 1) || 1;
     const mult = landingMult * modeMult;
+    const totalRaw = base * mult;
     return {
       altPts,
       airPts,
       base,
-      total: Math.round(base * mult),
+      total: Number.isFinite(totalRaw) ? Math.round(totalRaw) : 0,
     };
   }
 
