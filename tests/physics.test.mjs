@@ -205,3 +205,29 @@ test('computeRunSummary sanitizes rings/flips and helpers ignore array inputs', 
   assert.equal(physics.computeRunSummary(['bad'], ['bad'], 0, 'classic').rings, 0);
 });
 
+test('classifyLanding avoids -0 verticalSpeed and computeTotalScore guards finite overflow', () => {
+  const zeroVert = physics.classifyLanding(0, 0);
+  assert.equal(Object.is(zeroVert.verticalSpeed, -0), false);
+  assert.equal(zeroVert.verticalSpeed, 0);
+
+  const overflow = physics.computeTotalScore({
+    maxAlt: 1e308,
+    air: 1e308,
+    ringPts: 1e308,
+    flipPts: 1e308,
+    landingMult: 1e308,
+  });
+  assert.equal(overflow.altPts, 0);
+  assert.equal(overflow.airPts, 0);
+  assert.equal(overflow.base, 0);
+  assert.equal(overflow.total, 0);
+
+  const multOverflow = physics.computeTotalScore({
+    ringPts: 100,
+    landingMult: 1e308,
+    modeMult: 10,
+  });
+  assert.equal(multOverflow.base, 100);
+  assert.equal(multOverflow.total, 0);
+});
+
