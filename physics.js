@@ -112,8 +112,12 @@
     return 100 * Math.min(safeCombo, 5);
   }
 
+  function isPlainRecord(val) {
+    return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+  }
+
   function computeTotalScore(stats) {
-    const s = stats && typeof stats === 'object' ? stats : {};
+    const s = isPlainRecord(stats) ? stats : {};
     const nonNeg = (val) => Math.max(0, finiteNum(val, 0));
     const altPts = Math.round(nonNeg(s.maxAlt) * 10);
     const airPts = Math.round(nonNeg(s.air) * 100);
@@ -130,8 +134,8 @@
   }
 
   function computeHudTelemetry(player, runState, rideHeight) {
-    const p = player && typeof player === 'object' ? player : {};
-    const s = runState && typeof runState === 'object' ? runState : {};
+    const p = isPlainRecord(player) ? player : {};
+    const s = isPlainRecord(runState) ? runState : {};
     const rh = Number.isFinite(rideHeight) ? rideHeight : 0.7;
     const score = computeTotalScore({
       ringPts: p.ringPts,
@@ -175,8 +179,8 @@
   }
 
   function computeRunSummary(player, runState, bestScore, modeId) {
-    const p = player && typeof player === 'object' ? player : {};
-    const s = runState && typeof runState === 'object' ? runState : {};
+    const p = isPlainRecord(player) ? player : {};
+    const s = isPlainRecord(runState) ? runState : {};
     const mode = getMode(modeId);
     const prevBest = Math.max(0, finiteNum(bestScore, 0));
     const landRaw = finiteNum(s.mult, 1);
@@ -192,6 +196,8 @@
     const newBest = score.total > prevBest;
     const nextBest = newBest ? score.total : prevBest;
     const tierIdx = Number.isInteger(s.land) && s.land >= 0 && s.land <= 3 ? s.land : 3;
+    const rings = Math.max(0, Math.floor(finiteNum(p.rings, 0)));
+    const flips = Math.max(0, Math.floor(finiteNum(p.fl, 0)));
     return {
       score,
       newBest,
@@ -199,6 +205,8 @@
       title: ['Perfect landing', 'Good landing', 'Rough landing', 'Crashed'][tierIdx],
       mode,
       landingMult: landMult,
+      rings,
+      flips,
       topSpeedKmh: Math.round(Math.max(0, finiteNum(s.top, 0)) * 3.6),
       peakAltM: Math.round(Math.max(0, finiteNum(p.maxAlt, 0))),
       airSec: Math.max(0, finiteNum(p.air, 0)).toFixed(1),
