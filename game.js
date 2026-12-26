@@ -72,7 +72,7 @@ function burst(n){for(let i=0;i<n;i++){const s=6+Math.random()*14;emit(P.x,.8,rn
 
 /* ---------- audio ---------- */
 let ac,eng,engG,thr,thrG;
-function au(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function au(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')Promise.resolve(ac.resume()).catch(()=>{});return ac}
 function beep(f,d,ty,v){if(muted)return;const c=au();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.1,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}
 function loops(){const c=au();if(!c||thr)return;eng=c.createOscillator();eng.type='sawtooth';engG=c.createGain();engG.gain.value=0;eng.connect(engG);engG.connect(c.destination);eng.start();
  const b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;thr=c.createBufferSource();thr.buffer=b;thr.loop=true;
@@ -102,9 +102,10 @@ function land(){const res=PH.classifyLanding(P.th,P.vy),k=res.tier;S.land=k;S.mu
  else{S.mode='crash';P.vy=res.verticalSpeed*.35;P.w=(Math.random()<.5?-1:1)*6;burst(70);shake=1;msg('Crash',1600);crashSound()}}
 function finish(){S.mode='result';const summary=PH.computeRunSummary(P,S,best,modeId),sc=summary.score;
  if(summary.newBest){best=summary.nextBest;store.set('fr_best',best)}
+ const ringPts=Math.max(0,Math.floor(Number(P.ringPts)||0)),flipPts=Math.max(0,Math.floor(Number(P.flipPts)||0));
  const row=(a,b)=>`<span>${a}</span><b>${b}</b>`;
  $('rt').textContent=summary.title;
- $('rs').innerHTML=`<div class="tot">${sc.total}${summary.newBest?' &nbsp;New best':''}</div>`+row('Mode',summary.mode.label+' (x'+summary.mode.scoreMult+')')+row('Rings',summary.rings+' / '+NR+' ('+P.ringPts+')')+row('Flips',summary.flips+' ('+P.flipPts+')')+row('Peak altitude',summary.peakAltM+' m ('+sc.altPts+')')+row('Airtime',summary.airSec+' s ('+sc.airPts+')')+row('Top speed',summary.topSpeedKmh+' km/h')+row('Landing bonus','x'+summary.landingMult)+row('Personal best',best);
+ $('rs').innerHTML=`<div class="tot">${sc.total}${summary.newBest?' &nbsp;New best':''}</div>`+row('Mode',summary.mode.label+' (x'+summary.mode.scoreMult+')')+row('Rings',summary.rings+' / '+NR+' ('+ringPts+')')+row('Flips',summary.flips+' ('+flipPts+')')+row('Peak altitude',summary.peakAltM+' m ('+sc.altPts+')')+row('Airtime',summary.airSec+' s ('+sc.airPts+')')+row('Top speed',summary.topSpeedKmh+' km/h')+row('Landing bonus','x'+summary.landingMult)+row('Personal best',best);
  $('result').hidden=false}
 
 function step(dt){if(paused)return;const m=S.mode,modeCfg=curMode(),g=modeCfg.gravity;
