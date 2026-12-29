@@ -177,7 +177,7 @@ function bootGame(initialStorage = {}) {
 }
 
 test('game.js boots with sanitized stored state and handles mute, start, pause, and menu transitions', () => {
-  const { elements, modeButtons, storageMap, triggerKey } = bootGame({
+  const { elements, modeButtons, paintButtons, storageMap, triggerKey } = bootGame({
     fr_best: 'not-a-number',
     fr_mode: 'constructor',
     fr_paint: 'toString',
@@ -214,8 +214,30 @@ test('game.js boots with sanitized stored state and handles mute, start, pause, 
   assert.equal(elements.pause.hidden, true);
   assert.equal(elements.pausebtn.getAttribute('aria-pressed'), 'false');
 
-  // Return to menu from pause dialog button
+  // Return to menu from pause dialog button clears toast message too
+  assert.equal(elements.msg.classList.contains('on'), true);
   elements['to-menu'].dispatch('click');
   assert.equal(elements.menu.hidden, false);
   assert.equal(elements.hud.hidden, true);
+  assert.equal(elements.msg.classList.contains('on'), false);
+
+  // Mode and paint selection updates aria-checked and localStorage
+  elements.modes.dispatch('click', { target: { closest: () => modeButtons[1] } });
+  assert.equal(modeButtons[1].getAttribute('aria-checked'), 'true');
+  assert.equal(modeButtons[0].getAttribute('aria-checked'), 'false');
+  assert.equal(storageMap.get('fr_mode'), 'nitro');
+
+  elements.paints.dispatch('click', { target: { closest: () => paintButtons[2] } });
+  assert.equal(paintButtons[2].getAttribute('aria-checked'), 'true');
+  assert.equal(storageMap.get('fr_paint'), 'amber');
+
+  // KeyR restarts an active run and ignores menu state
+  triggerKey('KeyR');
+  assert.equal(elements.menu.hidden, false);
+  triggerKey('Enter');
+  assert.equal(elements.modeb.textContent, 'Nitro');
+  triggerKey('KeyP');
+  assert.equal(elements.pause.hidden, false);
+  triggerKey('KeyR');
+  assert.equal(elements.pause.hidden, true);
 });
